@@ -138,5 +138,5 @@ En l'absence du fichier, le module `generate_sample_data.py` génère automatiqu
 
 ## Auteur
 
-**Ikel Ouedraogo** — Data Analyst · CRM & Marketing Data  
+**Ikel Ouedraogo** —  
 [ikel0.github.io](https://ikel0.github.io) · [LinkedIn](https://linkedin.com/in/ikel-ouedraogo)
