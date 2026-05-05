@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CRM Dashboard — E-commerce Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #11141a;
+    --surface2: #181c24;
+    --border: #1f2533;
+    --accent: #f5a623;
+    --accent2: #3ecf8e;
+    --accent3: #5b8dee;
+    --danger: #e05252;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 2rem 3rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  .logo-area h1 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .logo-area p {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .header-tag {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* ── LAYOUT ── */
+  main { padding: 2.5rem 3rem; max-width: 1400px; margin: 0 auto; }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.4rem 1.2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .kpi-card:hover { border-color: var(--accent); }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-line, var(--accent));
+    opacity: 0.6;
+  }
+  .kpi-label {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.6rem;
+  }
+  .kpi-value {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--kpi-color, var(--text));
+  }
+  .kpi-sub {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+  .kpi-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+  .badge-up { background: rgba(62, 207, 142, 0.15); color: var(--accent2); }
+  .badge-down { background: rgba(224, 82, 82, 0.15); color: var(--danger); }
+
+  /* ── CHARTS GRID ── */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .charts-row-3 {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+  }
+  .chart-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+  .chart-desc {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+  .chart-container { position: relative; height: 220px; }
+  .chart-container.tall { height: 280px; }
+
+  /* ── SEGMENT TABLE ── */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 3rem;
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr {
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0 1rem 0.8rem 0;
+    text-align: left;
+    white-space: nowrap;
+  }
+  td {
+    font-size: 0.82rem;
+    padding: 0.7rem 1rem 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  .seg-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  .bar-cell { display: flex; align-items: center; gap: 8px; }
+  .mini-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--bar-color, var(--accent));
+    min-width: 2px;
+  }
+  .val { font-family: var(--mono); font-size: 0.75rem; color: var(--text); }
+  .muted { color: var(--muted); font-family: var(--mono); font-size: 0.72rem; }
+
+  /* ── RECOMMENDATIONS ── */
+  .reco-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  .reco-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    border-top: 2px solid var(--reco-color, var(--accent));
+  }
+  .reco-segment {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--reco-color, var(--accent));
+    margin-bottom: 0.5rem;
+  }
+  .reco-action {
+    font-size: 0.78rem;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 0.5rem;
+  }
+  .reco-tag {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 2px 7px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 3rem;
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <h1>CRM Analytics Dashboard</h1>
+    <p>Google Merchandise Store · Pipeline Python · Segmentation RFM K-Means</p>
+  </div>
+  <span class="header-tag">v1.0 · Ikel Ouedraogo</span>
+</header>
+
+<main>
+
+  <!-- ── KPI CARDS ── -->
+  <div class="section-label">Indicateurs Clés</div>
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--accent-line: var(--accent2); --kpi-color: var(--accent2)">
+      <div class="kpi-label">Taux de rétention</div>
+      <div class="kpi-value" id="kpi-retention">—</div>
+      <div class="kpi-sub">Actifs 90 derniers jours</div>
+      <span class="kpi-badge badge-up" id="badge-retention"></span>
+    </div>
+    <div class="kpi-card" style="--accent-line: var(--danger); --kpi-color: var(--danger)">
+      <div class="kpi-label">Taux de churn</div>
+      <div class="kpi-value" id="kpi-churn">—</div>
+      <div class="kpi-sub">Inactifs +180 jours</div>
+      <span class="kpi-badge badge-down" id="badge-churn"></span>
+    </div>
+    <div class="kpi-card" style="--accent-line: var(--accent); --kpi-color: var(--accent)">
+      <div class="kpi-label">Clients uniques</div>
+      <div class="kpi-value" id="kpi-customers">—</div>
+      <div class="kpi-sub">Post-nettoyage pipeline</div>
+    </div>
+    <div class="kpi-card" style="--accent-line: var(--accent3); --kpi-color: var(--accent3)">
+      <div class="kpi-label">Revenu total</div>
+      <div class="kpi-value" id="kpi-revenue">—</div>
+      <div class="kpi-sub">Toutes transactions</div>
+    </div>
+    <div class="kpi-card" style="--accent-line: #a78bfa; --kpi-color: #a78bfa">
+      <div class="kpi-label">CLV moyen</div>
+      <div class="kpi-value" id="kpi-clv">—</div>
+      <div class="kpi-sub">Freq × Montant total</div>
+    </div>
+  </div>
+
+  <!-- ── CHARTS ROW 1 ── -->
+  <div class="section-label">Distribution RFM & Segments</div>
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">Répartition par segment</div>
+      <div class="chart-desc">Part des clients par cluster K-Means</div>
+      <div class="chart-container"><canvas id="chartSegmentDoughnut"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Revenu total par segment</div>
+      <div class="chart-desc">Contribution au CA global</div>
+      <div class="chart-container"><canvas id="chartRevenue"></canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-row-3">
+    <div class="chart-card">
+      <div class="chart-title">Performance campagne par segment</div>
+      <div class="chart-desc">Taux d'ouverture · CTR · Conversion</div>
+      <div class="chart-container tall"><canvas id="chartCampaign"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">CLV moyen par segment</div>
+      <div class="chart-desc">Valeur client estimée (freq × montant)</div>
+      <div class="chart-container tall"><canvas id="chartCLV"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ── SEGMENT TABLE ── -->
+  <div class="section-label">Analyse par Segment</div>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Segment</th>
+          <th>Clients</th>
+          <th>Revenu total</th>
+          <th>CLV moyen</th>
+          <th>Fréquence moy.</th>
+          <th>Récence moy. (j)</th>
+          <th>Open Rate</th>
+          <th>Conversion</th>
+        </tr>
+      </thead>
+      <tbody id="segmentTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- ── RECOMMENDATIONS ── -->
+  <div class="section-label">Recommandations d'Activation</div>
+  <div class="reco-grid" id="recoGrid"></div>
+
+</main>
+
+<footer>
+  <span>Ikel Ouedraogo · Data Analyst CRM &amp; Marketing Data</span>
+  <span>Pipeline : Python / SQL · Segmentation : Scikit-learn K-Means · Dashboard : Vanilla JS</span>
+</footer>
+
+<script>
+// ──────────────────────────────────────
+// SIMULATED DATA (mirrors pipeline output)
+// In production, replace with fetch('data/processed/kpi_*.csv')
+// ──────────────────────────────────────
+const SUMMARY = {
+  retention_rate: 34.2,
+  churn_rate: 41.7,
+  total_customers: 1423,
+  total_revenue: 892340,
+  avg_clv: 4218
+};
+
+const SEGMENTS = [
+  { segment: "Champions",          customers: 142, total_revenue: 312400, avg_clv: 14200, avg_frequency: 12.4, avg_recency: 18,  open_rate: 0.54, ctr: 0.17, conversion: 0.11, color: "#f5a623" },
+  { segment: "Loyal Customers",    customers: 198, total_revenue: 198700, avg_clv: 8100,  avg_frequency: 8.2,  avg_recency: 35,  open_rate: 0.47, ctr: 0.14, conversion: 0.09, color: "#3ecf8e" },
+  { segment: "Potential Loyalists",customers: 231, total_revenue: 142100, avg_clv: 4900,  avg_frequency: 4.8,  avg_recency: 62,  open_rate: 0.39, ctr: 0.11, conversion: 0.07, color: "#5b8dee" },
+  { segment: "New Customers",      customers: 187, total_revenue: 71300,  avg_clv: 1800,  avg_frequency: 1.9,  avg_recency: 41,  open_rate: 0.34, ctr: 0.09, conversion: 0.05, color: "#a78bfa" },
+  { segment: "Promising",          customers: 163, total_revenue: 58200,  avg_clv: 2100,  avg_frequency: 2.6,  avg_recency: 78,  open_rate: 0.31, ctr: 0.08, conversion: 0.04, color: "#38bdf8" },
+  { segment: "At-Risk",            customers: 211, total_revenue: 68900,  avg_clv: 3200,  avg_frequency: 5.1,  avg_recency: 214, open_rate: 0.21, ctr: 0.05, conversion: 0.02, color: "#e05252" },
+  { segment: "Price-Sensitive",    customers: 144, total_revenue: 28300,  avg_clv: 890,   avg_frequency: 3.1,  avg_recency: 95,  open_rate: 0.27, ctr: 0.07, conversion: 0.03, color: "#f97316" },
+  { segment: "Dormant",            customers: 147, total_revenue: 12440,  avg_clv: 290,   avg_frequency: 1.2,  avg_recency: 320, open_rate: 0.11, ctr: 0.03, conversion: 0.01, color: "#4b5563" },
+];
+
+const RECOS = [
+  { segment: "Champions",     color: "#f5a623", action: "Programme de fidélité VIP — offres exclusives, accès early sale, parrainage premium.", tag: "Upsell · Advocacy" },
+  { segment: "At-Risk",       color: "#e05252", action: "Campagne win-back urgente : offre de réactivation 20% + email personnalisé basé sur l'historique.", tag: "Retention · Winback" },
+  { segment: "New Customers", color: "#a78bfa", action: "Onboarding automatisé : série de 3 emails éducatifs + coupon bienvenue J+7 et J+14.", tag: "Nurture · Activation" },
+  { segment: "Dormant",       color: "#4b5563", action: "Tentative de réactivation unique, puis suppression de la liste pour optimiser la délivrabilité.", tag: "Suppression · List hygiene" },
+];
+
+// ──────────────────────────────────────
+// POPULATE KPIs
+// ──────────────────────────────────────
+function fmt(n) { return n >= 1000 ? (n/1000).toFixed(0)+'K' : n.toFixed(0); }
+
+document.getElementById('kpi-retention').textContent = SUMMARY.retention_rate + '%';
+document.getElementById('kpi-churn').textContent = SUMMARY.churn_rate + '%';
+document.getElementById('kpi-customers').textContent = SUMMARY.total_customers.toLocaleString('fr-FR');
+document.getElementById('kpi-revenue').textContent = '€' + fmt(SUMMARY.total_revenue);
+document.getElementById('kpi-clv').textContent = '€' + fmt(SUMMARY.avg_clv);
+document.getElementById('badge-retention').textContent = '▲ +2.1pts vs N-1';
+document.getElementById('badge-churn').textContent = '▼ -3.4pts vs N-1';
+
+// ──────────────────────────────────────
+// CHART DEFAULTS
+// ──────────────────────────────────────
+Chart.defaults.color = '#6b7280';
+Chart.defaults.font.family = "'DM Mono', monospace";
+Chart.defaults.font.size = 10;
+
+const gridOpts = {
+  color: 'rgba(31,37,51,1)',
+  drawBorder: false
+};
+
+// ──────────────────────────────────────
+// DOUGHNUT — Segment distribution
+// ──────────────────────────────────────
+new Chart(document.getElementById('chartSegmentDoughnut'), {
+  type: 'doughnut',
+  data: {
+    labels: SEGMENTS.map(s => s.segment),
+    datasets: [{
+      data: SEGMENTS.map(s => s.customers),
+      backgroundColor: SEGMENTS.map(s => s.color),
+      borderWidth: 0,
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '68%',
+    plugins: {
+      legend: {
+        position: 'right',
+        labels: { boxWidth: 10, padding: 12, font: { size: 10 } }
+      },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.parsed} clients (${(ctx.parsed/SUMMARY.total_customers*100).toFixed(1)}%)`
+        }
+      }
+    }
+  }
+});
+
+// ──────────────────────────────────────
+// BAR — Revenue by segment
+// ──────────────────────────────────────
+new Chart(document.getElementById('chartRevenue'), {
+  type: 'bar',
+  data: {
+    labels: SEGMENTS.map(s => s.segment),
+    datasets: [{
+      label: 'Revenu (€)',
+      data: SEGMENTS.map(s => s.total_revenue),
+      backgroundColor: SEGMENTS.map(s => s.color + 'cc'),
+      borderRadius: 4,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: gridOpts, ticks: { callback: v => '€' + (v/1000).toFixed(0)+'K' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ──────────────────────────────────────
+// GROUPED BAR — Campaign KPIs
+// ──────────────────────────────────────
+new Chart(document.getElementById('chartCampaign'), {
+  type: 'bar',
+  data: {
+    labels: SEGMENTS.map(s => s.segment),
+    datasets: [
+      { label: 'Open Rate',   data: SEGMENTS.map(s => +(s.open_rate*100).toFixed(1)),   backgroundColor: '#5b8dee99', borderRadius: 3 },
+      { label: 'CTR',         data: SEGMENTS.map(s => +(s.ctr*100).toFixed(1)),         backgroundColor: '#3ecf8e99', borderRadius: 3 },
+      { label: 'Conversion',  data: SEGMENTS.map(s => +(s.conversion*100).toFixed(1)),  backgroundColor: '#f5a62399', borderRadius: 3 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: gridOpts, ticks: { callback: v => v + '%' } }
+    }
+  }
+});
+
+// ──────────────────────────────────────
+// HORIZONTAL BAR — CLV
+// ──────────────────────────────────────
+new Chart(document.getElementById('chartCLV'), {
+  type: 'bar',
+  data: {
+    labels: SEGMENTS.map(s => s.segment),
+    datasets: [{
+      label: 'CLV moyen (€)',
+      data: SEGMENTS.map(s => s.avg_clv),
+      backgroundColor: SEGMENTS.map(s => s.color + 'bb'),
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: gridOpts, ticks: { callback: v => '€' + (v>=1000?(v/1000).toFixed(0)+'K':v) } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ──────────────────────────────────────
+// SEGMENT TABLE
+// ──────────────────────────────────────
+const tbody = document.getElementById('segmentTableBody');
+const maxRev = Math.max(...SEGMENTS.map(s=>s.total_revenue));
+const maxCLV = Math.max(...SEGMENTS.map(s=>s.avg_clv));
+
+SEGMENTS.forEach(s => {
+  const tr = document.createElement('tr');
+  const revPct = s.total_revenue / maxRev * 100;
+  const clvPct = s.avg_clv / maxCLV * 100;
+  tr.innerHTML = `
+    <td>
+      <span class="seg-badge" style="background:${s.color}22;color:${s.color}">
+        <span class="dot" style="background:${s.color}"></span>
+        ${s.segment}
+      </span>
+    </td>
+    <td class="val">${s.customers.toLocaleString('fr-FR')}</td>
+    <td>
+      <div class="bar-cell">
+        <div class="mini-bar" style="width:${revPct.toFixed(0)}px;--bar-color:${s.color}"></div>
+        <span class="val">€${(s.total_revenue/1000).toFixed(0)}K</span>
+      </div>
+    </td>
+    <td>
+      <div class="bar-cell">
+        <div class="mini-bar" style="width:${clvPct.toFixed(0)}px;--bar-color:${s.color}"></div>
+        <span class="val">€${s.avg_clv.toLocaleString('fr-FR')}</span>
+      </div>
+    </td>
+    <td class="val">${s.avg_frequency.toFixed(1)}</td>
+    <td class="val" style="color:${s.avg_recency > 180 ? 'var(--danger)' : s.avg_recency > 90 ? 'var(--accent)' : 'var(--accent2)'}">${s.avg_recency}j</td>
+    <td class="val">${(s.open_rate*100).toFixed(0)}%</td>
+    <td class="val">${(s.conversion*100).toFixed(1)}%</td>
+  `;
+  tbody.appendChild(tr);
+});
+
+// ──────────────────────────────────────
+// RECOMMENDATIONS
+// ──────────────────────────────────────
+const recoGrid = document.getElementById('recoGrid');
+RECOS.forEach(r => {
+  const div = document.createElement('div');
+  div.className = 'reco-card';
+  div.style.setProperty('--reco-color', r.color);
+  div.innerHTML = `
+    <div class="reco-segment">${r.segment}</div>
+    <div class="reco-action">${r.action}</div>
+    <span class="reco-tag">${r.tag}</span>
+  `;
+  recoGrid.appendChild(div);
+});
+</script>
+
+</body>
+</html>
